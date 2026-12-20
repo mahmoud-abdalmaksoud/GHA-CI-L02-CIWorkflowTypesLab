@@ -1,0 +1,6 @@
+# INACTIVE TEMPLATE — the .template suffix is intentional.
+# Milestone 03: design the Integration CI workflow.
+# TODO: define the workflow name and trigger strategy.
+# TODO: define least-privilege permissions.
+# TODO: define checkout, SDK setup, restore, build, and test responsibilities.
+# Do not rename this file to .yml until instructed.

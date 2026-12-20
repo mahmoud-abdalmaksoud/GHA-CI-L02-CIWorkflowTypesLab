@@ -1,0 +1,5 @@
+# INACTIVE TEMPLATE — the .template suffix is intentional.
+# Milestone 04: design the Quality Control CI workflow.
+# TODO: define formatting verification and analyzer policy.
+# TODO: decide which checks are blocking and which are advisory.
+# Do not rename this file to .yml until instructed.

@@ -1,0 +1,6 @@
+# INACTIVE TEMPLATE — the .template suffix is intentional.
+# Milestone 06: design the Packaging CI workflow.
+# TODO: define trusted packaging triggers.
+# TODO: define dotnet publish output and package validation.
+# TODO: define workflow artifact upload and permissions.
+# Do not rename this file to .yml until instructed.

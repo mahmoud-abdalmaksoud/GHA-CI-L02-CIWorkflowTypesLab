@@ -1,0 +1,6 @@
+# INACTIVE TEMPLATE — the .template suffix is intentional.
+# Milestone 05: design the Security Testing CI workflow.
+# TODO: define NuGet vulnerability auditing and safe secret-scanning scope.
+# TODO: decide whether CodeQL is available for the selected repository plan.
+# TODO: define scheduled scanning and least-privilege permissions.
+# Do not rename this file to .yml until instructed.
