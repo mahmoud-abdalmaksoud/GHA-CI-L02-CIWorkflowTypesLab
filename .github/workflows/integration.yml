@@ -1,10 +1,9 @@
-
 name: Integration CI
 
 on:
   push:
     branches:
-      - 'feature/**'
+      - "feature/**"
 
   pull_request:
     branches:
