@@ -1,0 +1,47 @@
+
+name: Integration CI
+
+on:
+  push:
+    branches:
+      - 'feature/**'
+
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    name: Restore, Build, and Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Display .NET SDK version
+        run: dotnet --info
+
+      - name: Restore dependencies
+        run: dotnet restore ./TicketOrdering.sln
+
+      - name: Build solution
+        run: dotnet build ./TicketOrdering.sln --configuration Release --no-restore
+
+      - name: Run automated tests
+        run: dotnet test ./TicketOrdering.sln --configuration Release --no-build --verbosity normal
