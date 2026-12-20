@@ -50,7 +50,7 @@ public sealed class TicketOrderService : ITicketOrderService
 
     public IReadOnlyCollection<TicketOrder> GetAll()
     {
-        return _orders.Values
+    return _orders.Values
             .OrderBy(order => order.CreatedAtUtc)
             .ToArray();
     }
