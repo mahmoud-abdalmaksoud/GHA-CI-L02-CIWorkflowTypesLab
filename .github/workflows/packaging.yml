@@ -1,0 +1,101 @@
+
+name: Packaging CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build and Validate Deployment Package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore dependencies
+        run: dotnet restore ./TicketOrdering.sln
+
+      - name: Publish application
+        run: |
+          dotnet publish \
+            ./src/TicketOrdering.Api/TicketOrdering.Api.csproj \
+            --configuration Release \
+            --no-restore \
+            --no-self-contained \
+            --output ./.artifacts/publish
+
+      - name: Add build provenance
+        shell: bash
+        run: |
+          {
+            echo "Commit: $GITHUB_SHA"
+            echo "Branch: $GITHUB_REF"
+            echo "Run ID: $GITHUB_RUN_ID"
+          } > ./.artifacts/publish/build-info.txt
+
+      - name: Validate publish output
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          publish_dir="./.artifacts/publish"
+
+          required_files=(
+            "TicketOrdering.Api.dll"
+            "TicketOrdering.Api.deps.json"
+            "TicketOrdering.Api.runtimeconfig.json"
+            "build-info.txt"
+          )
+
+          for file in "${required_files[@]}"; do
+            if [[ ! -s "$publish_dir/$file" ]]; then
+              echo "::error::Required file missing: $file"
+              exit 1
+            fi
+
+            echo "Validated: $file"
+          done
+
+          echo "All required package files are present."
+
+      - name: Generate ZIP package
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p ./.artifacts/packages
+
+          package_file="ticket-ordering-api-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.zip"
+
+          (
+            cd ./.artifacts/publish
+            zip -qr "../packages/$package_file" .
+          )
+
+          unzip -t "./.artifacts/packages/$package_file"
+
+          echo "PACKAGE_PATH=./.artifacts/packages/$package_file" >> "$GITHUB_ENV"
+
+      - name: Upload deployment artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ticket-ordering-api-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.PACKAGE_PATH }}
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
